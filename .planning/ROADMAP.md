@@ -1,0 +1,68 @@
+# Roadmap: API Key Manager
+
+## Overview
+
+从零搭建基于 Tauri + Vue 的本地 API 密钥管理工具，首先建立基础设施与系统级安全存储，然后开发核心的增删改查及标签功能，最后完善工作流集成（一键复制与额度查询）。
+
+## Phases
+
+- [ ] **Phase 1: Infrastructure & Security** - Setup Tauri app, Vue frontend, and OS Keychain integration.
+- [ ] **Phase 2: Core Key Management** - CRUD operations, UI dashboard, and tags/groups.
+- [ ] **Phase 3: Workflow & Integrations** - Clipboard copy, env injection, and balance checking.
+
+## Phase Details
+
+### Phase 1: Infrastructure & Security
+**Goal**: App launches and can securely read/write to the OS Keychain.
+**Depends on**: Nothing
+**Requirements**: CORE-01, CORE-02, SEC-01, SEC-02
+**Success Criteria**:
+  1. Desktop app window opens successfully.
+  2. A mock key can be saved to the OS Keychain and retrieved.
+  3. Metadata can be stored in the local SQLite/JSON database.
+**Plans**: TBD
+
+Plans:
+- [ ] 01-01: Initialize Tauri + Vue project
+- [ ] 01-02: Implement OS Keychain Rust commands
+- [ ] 01-03: Implement local SQLite metadata DB
+
+### Phase 2: Core Key Management
+**Goal**: User can fully manage their API keys through the UI.
+**Depends on**: Phase 1
+**Requirements**: MGMT-01, MGMT-02, MGMT-03, MGMT-04, MGMT-05
+**Success Criteria**:
+  1. User can add, edit, and delete an API key via the GUI.
+  2. Keys are listed in the dashboard and can be revealed.
+  3. User can filter/group keys by tags.
+**Plans**: TBD
+
+Plans:
+- [ ] 02-01: Build main dashboard UI
+- [ ] 02-02: Build Add/Edit Key modals and hook to backend
+- [ ] 02-03: Implement tag/group filtering logic
+
+### Phase 3: Workflow & Integrations
+**Goal**: User can easily copy keys, generate env vars, and check balances.
+**Depends on**: Phase 2
+**Requirements**: FLOW-01, FLOW-02, FLOW-03
+**Success Criteria**:
+  1. Clicking a key copies it to clipboard.
+  2. App provides a snippet to export key as an environment variable.
+  3. App fetches and displays API balances for supported providers.
+**Plans**: TBD
+
+Plans:
+- [ ] 03-01: Implement clipboard and env var copy
+- [ ] 03-02: Implement balance checking service for OpenAI/Claude
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Infrastructure & Security | 0/3 | Not started | - |
+| 2. Core Key Management | 0/3 | Not started | - |
+| 3. Workflow & Integrations | 0/2 | Not started | - |
