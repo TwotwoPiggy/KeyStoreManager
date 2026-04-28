@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "tauri-app",
+  "productName": "API Key Manager",
   "version": "0.1.0",
-  "identifier": "com.lemony.tauri-app",
+  "identifier": "com.lemony.apikeymanager",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,13 +12,18 @@
   "app": {
     "windows": [
       {
-        "title": "tauri-app",
-        "width": 800,
-        "height": 600
+        "title": "API Key Manager",
+        "width": 900,
+        "height": 680
       }
     ],
     "security": {
       "csp": null
+    }
+  },
+  "plugins": {
+    "sql": {
+      "preload": ["sqlite:apikeymanager.db"]
     }
   },
   "bundle": {
