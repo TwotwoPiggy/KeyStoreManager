@@ -23,7 +23,7 @@
 **Plans**: TBD
 
 Plans:
-- [ ] 01-01: Initialize Tauri + Vue project
+- [x] 01-01: Initialize Tauri + Vue project
 - [ ] 01-02: Implement OS Keychain Rust commands
 - [ ] 01-03: Implement local SQLite metadata DB
 
@@ -63,6 +63,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Infrastructure & Security | 0/3 | Not started | - |
+| 1. Infrastructure & Security | 1/3 | In Progress | - |
 | 2. Core Key Management | 0/3 | Not started | - |
 | 3. Workflow & Integrations | 0/2 | Not started | - |
