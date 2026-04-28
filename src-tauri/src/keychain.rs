@@ -18,5 +18,5 @@ pub fn get_key_from_keychain(id: &str) -> Result<String, String> {
 #[tauri::command]
 pub fn delete_key_from_keychain(id: &str) -> Result<(), String> {
     let entry = Entry::new(SERVICE_NAME, id).map_err(|e| e.to_string())?;
-    entry.delete_credential().map_err(|e| e.to_string())
+    entry.delete_password().map_err(|e| e.to_string())
 }
