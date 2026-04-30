@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, provide } from 'vue'
 import { Plus } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { useKeys } from '@/composables/useKeys'
+import { useTags } from '@/composables/useTags'
 import ViewToggle from '@/components/keys/ViewToggle.vue'
 import KeyListTable from '@/components/keys/KeyListTable.vue'
 import KeyListCards from '@/components/keys/KeyListCards.vue'
@@ -13,12 +15,25 @@ import AddEditKeyModal from '@/components/AddEditKeyModal.vue'
 import DeleteKeyDialog from '@/components/DeleteKeyDialog.vue'
 import type { Key } from '@/types/key'
 
-const { keys, loading, error, deleteKey, fetchKeys } = useKeys()
+const { keys, loading, error, deleteKey, fetchKeys, getKeyValue, updateSortOrder } = useKeys()
+const { tags } = useTags()
+
+// Shared reveal/copy state — used by children via provide/inject
+const contextRevealId = ref<number | null>(null)
+const contextCopyText = ref<string | null>(null)
+provide('contextRevealId', contextRevealId)
+provide('contextCopyText', contextCopyText)
 
 const viewMode = ref(localStorage.getItem('keyViewMode') || 'table')
 const showAddModal = ref(false)
 const editingKey = ref<Key | null>(null)
 const deletingKey = ref<Key | null>(null)
+const activeTagId = ref<number | null>(null)
+
+const filteredKeys = computed(() => {
+  if (!activeTagId.value) return keys.value
+  return keys.value.filter((k) => k.tags.some((t) => t.id === activeTagId.value))
+})
 
 function onViewModeChange(mode: string): void {
   viewMode.value = mode
@@ -58,12 +73,17 @@ async function confirmDelete(): Promise<void> {
   deletingKey.value = null
 }
 
-async function handleReveal(): Promise<void> {
-  // Reveal — implemented in Plan 02-03
+async function handleReveal(keyItem: Key): Promise<void> {
+  contextRevealId.value = keyItem.id
 }
 
-async function handleCopy(): Promise<void> {
-  // Copy — implemented in Plan 02-03
+async function handleCopy(keyItem: Key): Promise<void> {
+  const value = await getKeyValue(keyItem.id)
+  contextCopyText.value = value
+}
+
+async function handleReorder(orderedIds: number[]): Promise<void> {
+  await updateSortOrder(orderedIds)
 }
 </script>
 
@@ -81,6 +101,37 @@ async function handleCopy(): Promise<void> {
       </div>
     </div>
 
+    <!-- Tag Filter Bar -->
+    <div
+      v-if="tags.length > 0"
+      class="flex items-center gap-2 border-b px-6 py-3 flex-wrap"
+    >
+      <span class="text-xs font-medium text-muted-foreground">Filter:</span>
+      <Badge
+        v-for="tag in tags"
+        :key="tag.id"
+        variant="outline"
+        class="cursor-pointer transition-colors"
+        :class="
+          activeTagId === tag.id
+            ? 'border-primary bg-primary/10 text-primary'
+            : 'hover:bg-accent'
+        "
+        @click="activeTagId = activeTagId === tag.id ? null : tag.id"
+      >
+        {{ tag.name }}
+      </Badge>
+      <Button
+        v-if="activeTagId"
+        variant="ghost"
+        size="sm"
+        class="text-xs text-muted-foreground"
+        @click="activeTagId = null"
+      >
+        Clear filter
+      </Button>
+    </div>
+
     <!-- Content Area -->
     <div class="flex-1 overflow-auto p-6">
       <!-- Loading State -->
@@ -91,26 +142,40 @@ async function handleCopy(): Promise<void> {
         v-else-if="error"
         class="flex flex-col items-center justify-center py-16 text-center"
       >
-        <p class="text-destructive mb-4">{{ error }}</p>
+        <p class="mb-4 text-destructive">{{ error }}</p>
         <Button variant="outline" @click="fetchKeys">Retry</Button>
       </div>
 
       <!-- Empty State -->
-      <EmptyState v-else-if="keys.length === 0" @add-key="openAddModal" />
+      <EmptyState
+        v-else-if="filteredKeys.length === 0 && keys.length === 0"
+        @add-key="openAddModal"
+      />
+
+      <!-- Filtered empty -->
+      <div
+        v-else-if="filteredKeys.length === 0"
+        class="flex flex-col items-center justify-center py-16 text-center"
+      >
+        <p class="text-muted-foreground">
+          No keys match the selected tag filter.
+        </p>
+      </div>
 
       <!-- Key List Views -->
       <template v-else>
         <KeyListTable
           v-if="viewMode === 'table'"
-          :keys="keys"
+          :keys="filteredKeys"
           @edit="openEditModal"
           @delete="openDeleteDialog"
           @reveal="handleReveal"
           @copy="handleCopy"
+          @reorder="handleReorder"
         />
         <KeyListCards
           v-else-if="viewMode === 'cards'"
-          :keys="keys"
+          :keys="filteredKeys"
           @edit="openEditModal"
           @delete="openDeleteDialog"
           @reveal="handleReveal"
@@ -118,7 +183,7 @@ async function handleCopy(): Promise<void> {
         />
         <KeyListRows
           v-else-if="viewMode === 'list'"
-          :keys="keys"
+          :keys="filteredKeys"
           @edit="openEditModal"
           @delete="openDeleteDialog"
           @reveal="handleReveal"
