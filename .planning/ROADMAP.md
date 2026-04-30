@@ -32,15 +32,20 @@ Plans:
 **Depends on**: Phase 1
 **Requirements**: MGMT-01, MGMT-02, MGMT-03, MGMT-04, MGMT-05
 **Success Criteria**:
-  1. User can add, edit, and delete an API key via the GUI.
-  2. Keys are listed in the dashboard and can be revealed.
-  3. User can filter/group keys by tags.
-**Plans**: TBD
+   1. User can add, edit, and delete an API key via the GUI.
+   2. Keys are listed in the dashboard and can be revealed.
+   3. User can filter/group keys by tags.
+**Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: Build main dashboard UI
-- [ ] 02-02: Build Add/Edit Key modals and hook to backend
-- [ ] 02-03: Implement tag/group filtering logic
+- [ ] 02-01-PLAN.md — Foundation: shadcn-vue components, vue-router, AppLayout, keyring v2.3, DB migration v2, TypeScript types
+- [ ] 02-02-PLAN.md — Key CRUD: useKeys composable (SQL + keychain), multi-view list (table/card/list), Add/Edit modal, Delete dialog
+- [ ] 02-03-PLAN.md — Tags & Security UX: tag management, tag picker/filtering, reveal auto-hide, clipboard copy, context menu, drag-drop
+
+**Cross-cutting constraints:**
+- Keychain value NEVER stored in SQLite (only OS Keychain)
+- Parameterized SQL for all queries (no injection risk)
+- Reveal auto-hides after 4-5s timeout or on focus loss
 
 ### Phase 3: Workflow & Integrations
 **Goal**: User can easily copy keys, generate env vars, and check balances.
@@ -64,5 +69,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Security | 3/3 | Complete | 2026-04-28 |
-| 2. Core Key Management | 0/3 | Not started | - |
+| 2. Core Key Management | 0/3 | Planned | - |
 | 3. Workflow & Integrations | 0/2 | Not started | - |
