@@ -39,7 +39,7 @@ Plans:
 
 Plans:
 - [x] 02-01-PLAN.md — Foundation: shadcn-vue components, vue-router, AppLayout, keyring v2.3, DB migration v2, TypeScript types
-- [ ] 02-02-PLAN.md — Key CRUD: useKeys composable (SQL + keychain), multi-view list (table/card/list), Add/Edit modal, Delete dialog
+- [x] 02-02-PLAN.md — Key CRUD: useKeys composable (SQL + keychain), multi-view list (table/card/list), Add/Edit modal, Delete dialog
 - [ ] 02-03-PLAN.md — Tags & Security UX: tag management, tag picker/filtering, reveal auto-hide, clipboard copy, context menu, drag-drop
 
 **Cross-cutting constraints:**
