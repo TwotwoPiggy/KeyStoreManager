@@ -80,12 +80,12 @@ describe('useReveal composable', () => {
     reveal(2)
     expect(revealedKeyId.value).toBe(2)
 
-    // Old timer cancelled, so after 4s total (only 2s since new reveal) still visible
-    vi.advanceTimersByTime(2000)
+    // Old timer cancelled, so after 3s total (only 1s since new reveal) still visible
+    vi.advanceTimersByTime(1000)
     expect(revealedKeyId.value).toBe(2)
 
     // After full 5s from second reveal
-    vi.advanceTimersByTime(1000)
+    vi.advanceTimersByTime(4000)
     expect(revealedKeyId.value).toBeNull()
   })
 })

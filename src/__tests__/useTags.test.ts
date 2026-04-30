@@ -83,13 +83,15 @@ describe('useTags composable', () => {
   })
 
   it('createTag inserts new tag when name does not exist', async () => {
-    // First call returns [] (no existing), second call returns the new tag list
+    // Auto-fetch consumes one select; then createTag: existing check + post-insert fetch
     mockDb.select
-      .mockResolvedValueOnce([]) // the SELECT for existing check
+      .mockResolvedValueOnce([]) // auto-fetch from init
+      .mockResolvedValueOnce([]) // existing check: tag does NOT exist
       .mockResolvedValueOnce([
         { id: 1, name: 'NewTag', color: '#6b7280' },
       ]) // fetchTags after insert
     const { createTag } = useTags()
+    await new Promise((r) => setTimeout(r, 5))
     const result = await createTag({ name: 'NewTag' })
     expect(result.name).toBe('NewTag')
     expect(mockDb.execute).toHaveBeenCalledWith(
@@ -100,11 +102,13 @@ describe('useTags composable', () => {
 
   it('createTag accepts optional color', async () => {
     mockDb.select
-      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([]) // auto-fetch from init
+      .mockResolvedValueOnce([]) // existing check
       .mockResolvedValueOnce([
         { id: 2, name: 'Custom Color', color: '#22c55e' },
-      ])
+      ]) // post-insert fetch
     const { createTag } = useTags()
+    await new Promise((r) => setTimeout(r, 5))
     const result = await createTag({ name: 'Custom Color', color: '#22c55e' })
     expect(result.color).toBe('#22c55e')
     expect(mockDb.execute).toHaveBeenCalledWith(
@@ -136,8 +140,9 @@ describe('useTags composable', () => {
   it('updateTag updates both name and color', async () => {
     mockDb.select.mockResolvedValue([])
     const { updateTag } = useTags()
+    await new Promise((r) => setTimeout(r, 5))
     await updateTag(1, { name: 'Renamed', color: '#a855f7' })
-    expect(mockDb.execute).toHaveBeenCalledTimes(3) // 2 updates + 1 fetchTags
+    expect(mockDb.execute).toHaveBeenCalledTimes(2) // 2 updates (name + color)
   })
 
   it('deleteTag removes key_tags and tag entries', async () => {
