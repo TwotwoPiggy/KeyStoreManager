@@ -22,7 +22,8 @@ export function useTags() {
     try {
       const database = await getDb()
       tags.value = await database.select<Tag[]>(
-        'SELECT * FROM tags ORDER BY name ASC',
+        `SELECT t.*, (SELECT COUNT(*) FROM key_tags WHERE tag_id = t.id) as key_count
+         FROM tags t ORDER BY t.name ASC`,
       )
     } catch (e: unknown) {
       error.value = String(e)

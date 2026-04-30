@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useKeys } from '@/composables/useKeys'
+import TagPicker from '@/components/tags/TagPicker.vue'
 import type { Key } from '@/types/key'
 
 const props = defineProps<{
@@ -28,6 +29,7 @@ const form = ref({
   vendor: '',
   vendor_url: '',
   expires_at: '',
+  tag_ids: [] as number[],
 })
 
 const isEdit = computed(() => !!props.editingKey)
@@ -51,6 +53,7 @@ function resetForm(): void {
       vendor: props.editingKey.vendor || '',
       vendor_url: props.editingKey.vendor_url || '',
       expires_at: props.editingKey.expires_at || '',
+      tag_ids: props.editingKey.tags?.map((t) => t.id) || [],
     }
   } else {
     form.value = {
@@ -60,6 +63,7 @@ function resetForm(): void {
       vendor: '',
       vendor_url: '',
       expires_at: '',
+      tag_ids: [],
     }
   }
   error.value = ''
@@ -95,6 +99,7 @@ async function handleSubmit(): Promise<void> {
         vendor: form.value.vendor || null,
         vendor_url: form.value.vendor_url || null,
         expires_at: form.value.expires_at || null,
+        tag_ids: form.value.tag_ids,
       })
     } else {
       await createKey({
@@ -104,6 +109,7 @@ async function handleSubmit(): Promise<void> {
         vendor: form.value.vendor || undefined,
         vendor_url: form.value.vendor_url || undefined,
         expires_at: form.value.expires_at || undefined,
+        tag_ids: form.value.tag_ids,
       })
     }
     emit('saved')
@@ -178,6 +184,12 @@ function onOpenChange(open: boolean): void {
               <Eye v-else class="size-4" />
             </Button>
           </div>
+        </div>
+
+        <!-- Tags -->
+        <div class="space-y-2">
+          <Label>Tags</Label>
+          <TagPicker v-model="form.tag_ids" />
         </div>
 
         <!-- Description -->

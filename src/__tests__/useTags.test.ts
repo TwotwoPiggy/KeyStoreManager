@@ -54,8 +54,8 @@ describe('useTags composable', () => {
 
   it('fetchTags populates tags array from DB', async () => {
     mockDb.select.mockResolvedValue([
-      { id: 1, name: 'Production', color: '#3b82f6' },
-      { id: 2, name: 'Staging', color: '#ef4444' },
+      { id: 1, name: 'Production', color: '#3b82f6', key_count: 3 },
+      { id: 2, name: 'Staging', color: '#ef4444', key_count: 1 },
     ])
     const { tags, fetchTags } = useTags()
     await fetchTags()
@@ -72,7 +72,7 @@ describe('useTags composable', () => {
   })
 
   it('createTag upsert-by-name: returns existing if name matches', async () => {
-    const existing = { id: 5, name: 'Production', color: '#3b82f6' }
+    const existing = { id: 5, name: 'Production', color: '#3b82f6', key_count: 2 }
     mockDb.select.mockResolvedValue([existing])
     const { createTag } = useTags()
     const result = await createTag({ name: 'Production' })
@@ -88,7 +88,7 @@ describe('useTags composable', () => {
       .mockResolvedValueOnce([]) // auto-fetch from init
       .mockResolvedValueOnce([]) // existing check: tag does NOT exist
       .mockResolvedValueOnce([
-        { id: 1, name: 'NewTag', color: '#6b7280' },
+        { id: 1, name: 'NewTag', color: '#6b7280', key_count: 0 },
       ]) // fetchTags after insert
     const { createTag } = useTags()
     await new Promise((r) => setTimeout(r, 5))
@@ -105,7 +105,7 @@ describe('useTags composable', () => {
       .mockResolvedValueOnce([]) // auto-fetch from init
       .mockResolvedValueOnce([]) // existing check
       .mockResolvedValueOnce([
-        { id: 2, name: 'Custom Color', color: '#22c55e' },
+        { id: 2, name: 'Custom Color', color: '#22c55e', key_count: 0 },
       ]) // post-insert fetch
     const { createTag } = useTags()
     await new Promise((r) => setTimeout(r, 5))
@@ -147,10 +147,10 @@ describe('useTags composable', () => {
 
   it('deleteTag removes key_tags and tag entries', async () => {
     mockDb.select.mockResolvedValue([
-      { id: 1, name: 'ToDelete', color: '#6b7280' },
+      { id: 1, name: 'ToDelete', color: '#6b7280', key_count: 0 },
     ])
-    const { tags, fetchTags, deleteTag } = useTags()
-    await fetchTags()
+    const { tags, deleteTag } = useTags()
+    await new Promise((r) => setTimeout(r, 5))
     expect(tags.value).toHaveLength(1)
     vi.mocked(mockDb.execute).mockClear()
 
