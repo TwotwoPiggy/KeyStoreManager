@@ -1,21 +1,35 @@
 {
   "version": "1.0",
-  "timestamp": "2026-04-29T00:10:00+08:00",
-  "phase": "02",
-  "phase_name": "Core Key Management",
-  "phase_dir": ".planning/phases/02-core-key-management",
-  "plan": 0,
-  "task": 0,
+  "timestamp": "2026-04-30T18:01:38.717Z",
+  "phase": "3",
+  "phase_name": "Workflow & Integrations",
+  "phase_dir": ".planning/phases/03-workflow-and-integrations",
+  "plan": null,
+  "task": null,
   "total_tasks": 0,
   "status": "paused",
-  "completed_tasks": [],
-  "remaining_tasks": [],
-  "blockers": [],
-  "human_actions_pending": [],
-  "decisions": [
-    {"decision": "Downgraded keyring to v2.3", "rationale": "Fix Windows Credential Manager CRED_PERSIST_SESSION bug in v3", "phase": "01"}
+  "completed_tasks": [
+    {"id": 1, "name": "Phase 1: Infrastructure & Security", "status": "done"},
+    {"id": 2, "name": "Phase 2: Core Key Management", "status": "done"}
   ],
-  "uncommitted_files": [],
-  "next_action": "Start Phase 2 planning and execution",
-  "context_notes": "Phase 1 complete. Keychain test passed. Proceeding to Phase 2 next session."
+  "remaining_tasks": [
+    {"id": 1, "name": "Phase 3: Design discussion — resolve gray areas", "status": "not_started"},
+    {"id": 2, "name": "Phase 3: Write CONTEXT.md with decisions", "status": "not_started"},
+    {"id": 3, "name": "Phase 3: Create plans (03-01, 03-02)", "status": "not_started"},
+    {"id": 4, "name": "Phase 3: Execute plans", "status": "not_started"},
+    {"id": 5, "name": "Phase 3: Verify completion", "status": "not_started"}
+  ],
+  "blockers": [],
+  "human_actions_pending": [
+    {"action": "Select which Phase 3 gray areas to discuss", "context": "8 gray areas were presented covering env var export format, naming strategy, export UX location, HTTP client for balance checking, provider API support/fallbacks, provider detection, balance display location, and refresh strategy", "blocking": true}
+  ],
+  "decisions": [
+    {"decision": "Phase 3 scope includes FLOW-02 (env var export) and FLOW-03 (balance checking); FLOW-01 (clipboard copy) already done in Phase 2", "rationale": "REQUIREMENTS.md mapping + Phase 2 executed useClipboard.ts composable", "phase": "3"}
+  ],
+  "uncommitted_files": [
+    ".planning/STATE.md",
+    "src/__tests__/useKeys.test.ts"
+  ],
+  "next_action": "User needs to respond to the 8 gray areas presented for Phase 3. Once selected, run /gsd-discuss-phase 3 to deep-dive each area, write CONTEXT.md, then /gsd-plan-phase 3.",
+  "context_notes": "Phase 3 discussion was initiated via /gsd-progress → 'Discuss Phase 3 design'. All prior context loaded. Codebase scouted (clipboard done, no HTTP dependencies, Key model has vendor field). 8 gray areas presented categorizing env var export, balance checking architecture, provider detection, display, and refresh. Waiting for user to select which areas to discuss."
 }
