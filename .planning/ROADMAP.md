@@ -7,7 +7,7 @@
 ## Phases
 
 - [ ] **Phase 1: Infrastructure & Security** - Setup Tauri app, Vue frontend, and OS Keychain integration.
-- [ ] **Phase 2: Core Key Management** - CRUD operations, UI dashboard, and tags/groups.
+- [x] **Phase 2: Core Key Management** - CRUD operations, UI dashboard, and tags/groups. (completed 2026-04-30)
 - [ ] **Phase 3: Workflow & Integrations** - Clipboard copy, env injection, and balance checking.
 
 ## Phase Details
@@ -40,7 +40,7 @@ Plans:
 Plans:
 - [x] 02-01-PLAN.md — Foundation: shadcn-vue components, vue-router, AppLayout, keyring v2.3, DB migration v2, TypeScript types
 - [x] 02-02-PLAN.md — Key CRUD: useKeys composable (SQL + keychain), multi-view list (table/card/list), Add/Edit modal, Delete dialog
-- [ ] 02-03-PLAN.md — Tags & Security UX: tag management, tag picker/filtering, reveal auto-hide, clipboard copy, context menu, drag-drop
+- [x] 02-03-PLAN.md — Tags & Security UX: tag management, tag picker/filtering, reveal auto-hide, clipboard copy, context menu, drag-drop
 
 **Cross-cutting constraints:**
 - Keychain value NEVER stored in SQLite (only OS Keychain)
@@ -69,5 +69,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Security | 3/3 | Complete | 2026-04-28 |
-| 2. Core Key Management | 1/3 | In Progress|  |
+| 2. Core Key Management | 3/3 | Complete   | 2026-04-30 |
 | 3. Workflow & Integrations | 0/2 | Not started | - |
