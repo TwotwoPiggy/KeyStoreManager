@@ -38,6 +38,18 @@ fn get_migrations() -> Vec<Migration> {
             ",
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 2,
+            description: "add_key_metadata_and_tag_color",
+            sql: "
+                ALTER TABLE keys ADD COLUMN vendor TEXT DEFAULT NULL;
+                ALTER TABLE keys ADD COLUMN vendor_url TEXT DEFAULT NULL;
+                ALTER TABLE keys ADD COLUMN expires_at TEXT DEFAULT NULL;
+                ALTER TABLE keys ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;
+                ALTER TABLE tags ADD COLUMN color TEXT NOT NULL DEFAULT '#6b7280';
+            ",
+            kind: MigrationKind::Up,
+        },
     ]
 }
 
