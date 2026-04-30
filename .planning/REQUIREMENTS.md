@@ -14,11 +14,11 @@
 - [ ] **SEC-02**: Use a local SQLite or JSON database to store non-sensitive metadata (names, tags).
 
 ### Key Management
-- [ ] **MGMT-01**: User can add a new API key with a name, value, and tags/group.
-- [ ] **MGMT-02**: User can view/reveal the API key value.
-- [ ] **MGMT-03**: User can edit an existing API key.
-- [ ] **MGMT-04**: User can delete an API key.
-- [ ] **MGMT-05**: User can categorize keys using groups or tags (e.g., OpenAI, Anthropic).
+- [x] **MGMT-01**: User can add a new API key with a name, value, and tags/group.
+- [x] **MGMT-02**: User can view/reveal the API key value.
+- [x] **MGMT-03**: User can edit an existing API key.
+- [x] **MGMT-04**: User can delete an API key.
+- [x] **MGMT-05**: User can categorize keys using groups or tags (e.g., OpenAI, Anthropic).
 
 ### Workflow Integration
 - [ ] **FLOW-01**: User can copy the API key to the clipboard with one click.
@@ -45,11 +45,11 @@
 | CORE-02 | Phase 1 | Pending |
 | SEC-01 | Phase 1 | Pending |
 | SEC-02 | Phase 1 | Pending |
-| MGMT-01 | Phase 2 | Pending |
-| MGMT-02 | Phase 2 | Pending |
-| MGMT-03 | Phase 2 | Pending |
-| MGMT-04 | Phase 2 | Pending |
-| MGMT-05 | Phase 2 | Pending |
+| MGMT-01 | Phase 2 | Complete |
+| MGMT-02 | Phase 2 | Complete |
+| MGMT-03 | Phase 2 | Complete |
+| MGMT-04 | Phase 2 | Complete |
+| MGMT-05 | Phase 2 | Complete |
 | FLOW-01 | Phase 3 | Pending |
 | FLOW-02 | Phase 3 | Pending |
 | FLOW-03 | Phase 3 | Pending |
