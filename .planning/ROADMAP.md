@@ -58,7 +58,7 @@ Plans:
 **Plans**: 2 plans (Wave 1 → 2)
 
 Plans:
-- [ ] 03-01-PLAN.md — Env Var Export: useEnvVar composable, vendor dropdown+env_var_name in modal, context menu + inline + Export All buttons, Toast system, shared reqwest dep + migration v3
+- [x] 03-01-PLAN.md — Env Var Export: useEnvVar composable, vendor dropdown+env_var_name in modal, context menu + inline + Export All buttons, Toast system, shared reqwest dep + migration v3
 - [ ] 03-02-PLAN.md — Balance Checking: Rust balance.rs (trait + providers + Tauri command), useProviderDetection composable, BalanceCard widget, cache-first display with 5min TTL
 
 ## Progress
@@ -70,4 +70,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Security | 3/3 | Complete | 2026-04-28 |
 | 2. Core Key Management | 3/3 | Complete   | 2026-04-30 |
-| 3. Workflow & Integrations | 0/2 | Not started | - |
+| 3. Workflow & Integrations | 1/2 | In Progress|  |

@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v2.3
 milestone_name: milestone
-status: completed
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-05-01T01:47:00.000Z"
+status: in_progress
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-05-01T15:13:58.616Z"
 progress:
   total_phases: 3
   completed_phases: 2
-  total_plans: 6
-  completed_plans: 6
-  percent: 100
+  total_plans: 8
+  completed_plans: 7
+  percent: 88
 ---
 
 ## Project Reference
@@ -19,16 +19,16 @@ progress:
 
 ## Current Position
 
-- **Phase**: 2 of 3 -- Core Key Management (Complete)
-- **Status**: Phase 2 complete. All 3 plans (02-01, 02-02, 02-03) done. Next: Phase 3.
+- **Phase**: 3 of 3 -- Workflow & Integrations (In Progress)
+- **Status**: Plan 03-01 (Env Var Export) complete. Plan 03-02 (Balance Checking) remaining.
 
 ## Progress
 
 ```
 Phase 1: [##########] 100% Complete
 Phase 2: [##########] 100% Complete
-Phase 3: [----------] 0%
-Overall: [#######---] ~83%
+Phase 3: [#####-----] 50% (1/2 plans)
+Overall: [########--] ~88%
 ```
 
 ## Recent Decisions
@@ -37,6 +37,9 @@ Overall: [#######---] ~83%
 - **vitest configured** with globals mode for describe/it/expect in TDD workflows
 - **TypeScript strict mode** with noUnusedLocals enforced
 - **Placeholder views** for /keys and /tags are intentional stubs for Plans 02-02 and 02-03
+- **Env var COALESCE in UPDATE**: env_var_name uses COALESCE to preserve existing value when not provided; vendor/vendor_url use direct assignment to allow null clearing
+- **Shell format auto-detection**: navigator.platform on mount; user can override via dropdown
+- **Event propagation for env var**: MaskedValue emits signal → list component provides Key context → KeysView handles formatting
 
 ## Phase 2 Design Decisions (from discuss-phase)
 
@@ -53,6 +56,6 @@ See `.planning/phases/02-core-key-management/CONTEXT.md` for full details.
 
 ## Session Continuity
 
-Last session: 2026-05-01T01:47:00.000Z
-Stopped at: Completed 02-03-PLAN.md
-Next action: `/gsd-execute-phase 3`
+Last session: 2026-05-01T15:13:58.608Z
+Stopped at: Completed 03-01-PLAN.md
+Next action: Discuss Phase 3 before planning
