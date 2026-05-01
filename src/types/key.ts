@@ -7,6 +7,7 @@ export interface Key {
   keychain_id: string
   vendor: string | null
   vendor_url: string | null
+  env_var_name: string | null
   expires_at: string | null // ISO 8601
   sort_order: number
   created_at: string
@@ -21,6 +22,7 @@ export interface CreateKeyPayload {
   description?: string
   vendor?: string
   vendor_url?: string
+  env_var_name?: string
   expires_at?: string // ISO 8601 or null
   tag_ids?: number[]
 }
@@ -32,6 +34,7 @@ export interface UpdateKeyPayload {
   description?: string
   vendor?: string | null
   vendor_url?: string | null
+  env_var_name?: string | null
   expires_at?: string | null
   tag_ids?: number[]
 }

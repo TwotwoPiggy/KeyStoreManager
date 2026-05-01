@@ -20,6 +20,7 @@ type FlatRow = Record<string, unknown> & {
   keychain_id: string
   vendor: string | null
   vendor_url: string | null
+  env_var_name: string | null
   expires_at: string | null
   sort_order: number
   created_at: string
@@ -53,6 +54,7 @@ function rowToKey(row: FlatRow): Key {
     keychain_id: row.keychain_id,
     vendor: row.vendor ?? null,
     vendor_url: row.vendor_url ?? null,
+    env_var_name: row.env_var_name ?? null,
     expires_at: row.expires_at ?? null,
     sort_order: row.sort_order ?? 0,
     created_at: row.created_at,
@@ -95,14 +97,15 @@ export function useKeys() {
 
     const database = await getDb()
     const result = await database.execute(
-      `INSERT INTO keys (name, description, keychain_id, vendor, vendor_url, expires_at, sort_order)
-       VALUES ($1, $2, $3, $4, $5, $6, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM keys))`,
+      `INSERT INTO keys (name, description, keychain_id, vendor, vendor_url, env_var_name, expires_at, sort_order)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM keys))`,
       [
         payload.name,
         payload.description || '',
         keychainId,
         payload.vendor || null,
         payload.vendor_url || null,
+        payload.env_var_name ?? null,
         payload.expires_at || null,
       ],
     )
@@ -125,6 +128,7 @@ export function useKeys() {
       keychain_id: keychainId,
       vendor: payload.vendor ?? null,
       vendor_url: payload.vendor_url ?? null,
+      env_var_name: payload.env_var_name ?? null,
       expires_at: payload.expires_at ?? null,
       sort_order: 0,
       created_at: now,
@@ -144,7 +148,8 @@ export function useKeys() {
            description = COALESCE($3, description),
            vendor = $4,
            vendor_url = $5,
-           expires_at = $6,
+           env_var_name = COALESCE($6, env_var_name),
+           expires_at = $7,
            updated_at = CURRENT_TIMESTAMP
        WHERE id = $1`,
       [
@@ -153,6 +158,7 @@ export function useKeys() {
         payload.description ?? null,
         payload.vendor ?? null,
         payload.vendor_url ?? null,
+        payload.env_var_name ?? null,
         payload.expires_at ?? null,
       ],
     )

@@ -14,6 +14,7 @@ describe('Key types', () => {
       keychain_id: 'kc-123',
       vendor: null,
       vendor_url: null,
+      env_var_name: null,
       expires_at: null,
       sort_order: 0,
       created_at: '2026-01-01T00:00:00Z',

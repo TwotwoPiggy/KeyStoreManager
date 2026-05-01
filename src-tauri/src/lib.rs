@@ -50,6 +50,20 @@ fn get_migrations() -> Vec<Migration> {
             ",
             kind: MigrationKind::Up,
         },
+        Migration {
+            version: 3,
+            description: "add_env_var_name_and_balance_cache",
+            sql: "
+                ALTER TABLE keys ADD COLUMN env_var_name TEXT DEFAULT NULL;
+
+                CREATE TABLE IF NOT EXISTS balance_cache (
+                    provider TEXT PRIMARY KEY,
+                    response_json TEXT NOT NULL,
+                    cached_at TEXT NOT NULL
+                );
+            ",
+            kind: MigrationKind::Up,
+        },
     ]
 }
 
