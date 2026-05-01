@@ -27,6 +27,17 @@ export interface CreateKeyPayload {
   tag_ids?: number[]
 }
 
+export interface BalanceInfo {
+  provider: string
+  total_grants: number | null
+  total_used: number | null
+  total_available: number | null
+  reset_date: string | null
+  is_valid: boolean
+  supports_billing: boolean
+  error: string | null
+}
+
 export interface UpdateKeyPayload {
   id: number
   name?: string

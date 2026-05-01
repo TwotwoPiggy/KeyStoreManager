@@ -1,30 +1,132 @@
 <script setup lang="ts">
 import { ref, computed, provide, onMounted } from 'vue'
-import { Plus, FileCode } from 'lucide-vue-next'
+import { Plus, FileCode, RefreshCw } from 'lucide-vue-next'
+import { invoke } from '@tauri-apps/api/core'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useKeys } from '@/composables/useKeys'
 import { useTags } from '@/composables/useTags'
 import { useEnvVar, type ShellFormat } from '@/composables/useEnvVar'
+import { useProviderDetection } from '@/composables/useProviderDetection'
 import ViewToggle from '@/components/keys/ViewToggle.vue'
 import KeyListTable from '@/components/keys/KeyListTable.vue'
 import KeyListCards from '@/components/keys/KeyListCards.vue'
 import KeyListRows from '@/components/keys/KeyListRows.vue'
 import EmptyState from '@/components/keys/EmptyState.vue'
 import LoadingSkeleton from '@/components/keys/LoadingSkeleton.vue'
+import BalanceCard from '@/components/keys/BalanceCard.vue'
 import AddEditKeyModal from '@/components/AddEditKeyModal.vue'
 import DeleteKeyDialog from '@/components/DeleteKeyDialog.vue'
-import type { Key } from '@/types/key'
+import type { Key, BalanceInfo } from '@/types/key'
 
-const { keys, loading, error, deleteKey, fetchKeys, getKeyValue, updateSortOrder } = useKeys()
+const { keys, loading, error, deleteKey, fetchKeys, getKeyValue, updateSortOrder, getBalanceCache, saveBalanceCache, isCacheStale } = useKeys()
 const { tags } = useTags()
 const { detectShell, formatKeyForExport, formatAllKeysForExport, copyEnvVar } = useEnvVar()
+const { detect } = useProviderDetection()
 
 const exportFormat = ref<ShellFormat>('bash')
 
+const balanceData = ref<Map<string, { info: BalanceInfo; cachedAt: string | null }>>(new Map())
+const balanceLoading = ref(false)
+
+// Group keys by detected provider for per-provider balance queries
+const providerGroups = computed(() => {
+  const groups = new Map<string, Key[]>()
+  for (const key of keys.value) {
+    const detected = detect(key)
+    const provider = detected.provider
+    if (!groups.has(provider)) groups.set(provider, [])
+    groups.get(provider)!.push(key)
+  }
+  return groups
+})
+
+// Active providers (those with matching keys, not 'unknown')
+const activeProviders = computed(() => {
+  const providers = new Set<string>()
+  for (const key of keys.value) {
+    const d = detect(key)
+    if (d.provider !== 'unknown') providers.add(d.provider)
+  }
+  return providers
+})
+
+async function checkBalance(provider: string): Promise<void> {
+  // Check cache first
+  const cached = await getBalanceCache(provider)
+
+  if (cached && !isCacheStale(cached.cached_at)) {
+    // Cache is fresh — use it
+    const info = JSON.parse(cached.response_json) as BalanceInfo
+    balanceData.value.set(provider, { info, cachedAt: cached.cached_at })
+    return
+  }
+
+  if (cached) {
+    // Show stale cache immediately, then refresh
+    const staleInfo = JSON.parse(cached.response_json) as BalanceInfo
+    balanceData.value.set(provider, { info: staleInfo, cachedAt: cached.cached_at })
+  }
+
+  // Find first key for this provider
+  const keyEntries = providerGroups.value.get(provider)
+  if (!keyEntries || keyEntries.length === 0) return
+
+  const keyItem = keyEntries[0]
+  const detected = detect(keyItem)
+
+  // If unknown, save placeholder
+  if (detected.provider === 'unknown') {
+    const info: BalanceInfo = {
+      provider,
+      total_grants: null,
+      total_used: null,
+      total_available: null,
+      reset_date: null,
+      is_valid: false,
+      supports_billing: false,
+      error: 'Provider not recognized \u2014 billing unavailable',
+    }
+    balanceData.value.set(provider, { info, cachedAt: null })
+    return
+  }
+
+  try {
+    const keyValue = await getKeyValue(keyItem.id)
+    const result = await invoke<BalanceInfo>('check_balance', {
+      vendor: detected.provider,
+      apiKey: keyValue,
+    })
+    balanceData.value.set(provider, { info: result, cachedAt: new Date().toISOString() })
+    await saveBalanceCache(provider, JSON.stringify(result))
+  } catch (e) {
+    // If we had stale cache, keep it; otherwise set error
+    if (!cached) {
+      const info: BalanceInfo = {
+        provider,
+        total_grants: null,
+        total_used: null,
+        total_available: null,
+        reset_date: null,
+        is_valid: false,
+        supports_billing: false,
+        error: String(e),
+      }
+      balanceData.value.set(provider, { info, cachedAt: null })
+    }
+  }
+}
+
+async function refreshAllBalances(): Promise<void> {
+  balanceLoading.value = true
+  await Promise.all([...activeProviders.value].map(p => checkBalance(p)))
+  balanceLoading.value = false
+}
+
 onMounted(() => {
   exportFormat.value = detectShell()
+  refreshAllBalances()
 })
 
 // Shared reveal/copy state — used by children via provide/inject
@@ -139,6 +241,35 @@ async function handleReorder(orderedIds: number[]): Promise<void> {
           <Plus class="size-4" />
           Add Key
         </Button>
+      </div>
+    </div>
+
+    <!-- Balance Cards -->
+    <div v-if="balanceData.size > 0 || balanceLoading" class="border-b px-6 py-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-muted-foreground">Balance Overview</h2>
+        <Button
+          variant="ghost"
+          size="sm"
+          :disabled="balanceLoading"
+          @click="refreshAllBalances"
+        >
+          <RefreshCw class="size-3.5 mr-1" :class="{ 'animate-spin': balanceLoading }" />
+          Refresh
+        </Button>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <div v-if="balanceLoading && balanceData.size === 0" class="flex gap-3">
+          <div class="h-24 w-[220px] rounded-lg border bg-card animate-pulse" />
+          <div class="h-24 w-[220px] rounded-lg border bg-card animate-pulse" />
+        </div>
+        <BalanceCard
+          v-for="[provider, data] in balanceData"
+          :key="provider"
+          :balance="data.info"
+          :last-updated="data.cachedAt"
+          :loading="balanceLoading"
+        />
       </div>
     </div>
 

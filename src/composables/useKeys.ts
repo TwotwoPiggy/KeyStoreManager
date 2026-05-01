@@ -218,6 +218,47 @@ export function useKeys() {
     await fetchKeys()
   }
 
+  // ── Balance Cache ──
+
+  interface BalanceCacheRow {
+    provider: string
+    response_json: string
+    cached_at: string
+  }
+
+  async function getBalanceCache(provider: string): Promise<BalanceCacheRow | null> {
+    const database = await getDb()
+    const rows = await database.select<BalanceCacheRow[]>(
+      'SELECT provider, response_json, cached_at FROM balance_cache WHERE provider = $1',
+      [provider],
+    )
+    return rows.length > 0 ? rows[0] : null
+  }
+
+  async function saveBalanceCache(provider: string, responseJson: string): Promise<void> {
+    const database = await getDb()
+    const now = new Date().toISOString()
+    await database.execute(
+      `INSERT INTO balance_cache (provider, response_json, cached_at)
+       VALUES ($1, $2, $3)
+       ON CONFLICT(provider) DO UPDATE SET response_json = $2, cached_at = $3`,
+      [provider, responseJson, now],
+    )
+  }
+
+  async function getAllBalanceCacheKeys(): Promise<string[]> {
+    const database = await getDb()
+    const rows = await database.select<{ provider: string }[]>(
+      'SELECT provider FROM balance_cache',
+    )
+    return rows.map(r => r.provider)
+  }
+
+  function isCacheStale(cachedAt: string, ttlMs: number = 5 * 60 * 1000): boolean {
+    const age = Date.now() - new Date(cachedAt).getTime()
+    return age > ttlMs
+  }
+
   fetchKeys()
 
   return {
@@ -230,5 +271,9 @@ export function useKeys() {
     deleteKey,
     getKeyValue,
     updateSortOrder,
+    getBalanceCache,
+    saveBalanceCache,
+    getAllBalanceCacheKeys,
+    isCacheStale,
   }
 }
