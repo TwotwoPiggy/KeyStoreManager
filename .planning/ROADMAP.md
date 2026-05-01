@@ -52,14 +52,14 @@ Plans:
 **Depends on**: Phase 2
 **Requirements**: FLOW-01, FLOW-02, FLOW-03
 **Success Criteria**:
-  1. Clicking a key copies it to clipboard.
-  2. App provides a snippet to export key as an environment variable.
-  3. App fetches and displays API balances for supported providers.
-**Plans**: TBD
+   1. Clicking a key copies it to clipboard. (Done in Phase 2)
+   2. App provides a snippet to export key as an environment variable.
+   3. App fetches and displays API balances for supported providers.
+**Plans**: 2 plans (Wave 1 → 2)
 
 Plans:
-- [ ] 03-01: Implement clipboard and env var copy
-- [ ] 03-02: Implement balance checking service for OpenAI/Claude
+- [ ] 03-01-PLAN.md — Env Var Export: useEnvVar composable, vendor dropdown+env_var_name in modal, context menu + inline + Export All buttons, Toast system, shared reqwest dep + migration v3
+- [ ] 03-02-PLAN.md — Balance Checking: Rust balance.rs (trait + providers + Tauri command), useProviderDetection composable, BalanceCard widget, cache-first display with 5min TTL
 
 ## Progress
 
