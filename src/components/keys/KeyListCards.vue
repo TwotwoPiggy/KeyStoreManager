@@ -20,6 +20,7 @@ const emit = defineEmits<{
   delete: [key: Key]
   reveal: [key: Key]
   copy: [key: Key]
+  copyEnvVar: [key: Key]
 }>()
 
 function formatDate(dateStr: string): string {
@@ -37,6 +38,7 @@ function formatDate(dateStr: string): string {
       @delete="emit('delete', keyItem)"
       @reveal="emit('reveal', keyItem)"
       @copy="emit('copy', keyItem)"
+      @copy-env-var="emit('copyEnvVar', keyItem)"
     >
       <Card
         class="group cursor-pointer transition-shadow hover:shadow-md"
@@ -49,6 +51,7 @@ function formatDate(dateStr: string): string {
           <MaskedValue
             :key-id="keyItem.id"
             :masked-value="keyItem.keychain_id"
+            @copy-env-var="emit('copyEnvVar', keyItem)"
           />
         </CardHeader>
 

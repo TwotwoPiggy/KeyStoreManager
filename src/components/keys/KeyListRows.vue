@@ -12,6 +12,7 @@ const emit = defineEmits<{
   delete: [key: Key]
   reveal: [key: Key]
   copy: [key: Key]
+  copyEnvVar: [key: Key]
 }>()
 
 function borderColor(keyItem: Key): string {
@@ -29,6 +30,7 @@ function borderColor(keyItem: Key): string {
       @delete="emit('delete', keyItem)"
       @reveal="emit('reveal', keyItem)"
       @copy="emit('copy', keyItem)"
+      @copy-env-var="emit('copyEnvVar', keyItem)"
     >
       <div
         class="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50"
@@ -44,6 +46,7 @@ function borderColor(keyItem: Key): string {
           <MaskedValue
             :key-id="keyItem.id"
             :masked-value="keyItem.keychain_id"
+            @copy-env-var="emit('copyEnvVar', keyItem)"
           />
         </div>
 

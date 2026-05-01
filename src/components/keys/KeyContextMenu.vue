@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, Eye, Pencil, Trash2 } from 'lucide-vue-next'
+import { Copy, Eye, FileCode, Pencil, Trash2 } from 'lucide-vue-next'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -16,6 +16,7 @@ const emit = defineEmits<{
   delete: []
   reveal: []
   copy: []
+  copyEnvVar: []
 }>()
 </script>
 <template>
@@ -28,6 +29,11 @@ const emit = defineEmits<{
         <Copy class="mr-2 size-4" />
         Copy Value
         <ContextMenuShortcut>Ctrl+C</ContextMenuShortcut>
+      </ContextMenuItem>
+      <ContextMenuItem @select="emit('copyEnvVar')">
+        <FileCode class="mr-2 size-4" />
+        Copy as Env Var
+        <ContextMenuShortcut>Ctrl+E</ContextMenuShortcut>
       </ContextMenuItem>
       <ContextMenuItem @select="emit('reveal')">
         <Eye class="mr-2 size-4" />

@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { ref, watch, inject, type Ref } from 'vue'
-import { Eye, EyeOff, Copy, Check } from 'lucide-vue-next'
+import { Eye, EyeOff, Copy, Check, FileCode } from 'lucide-vue-next'
 import { useKeys } from '@/composables/useKeys'
 import { useReveal } from '@/composables/useReveal'
 import { useClipboard } from '@/composables/useClipboard'
 import { Button } from '@/components/ui/button'
 
-const props = defineProps<{ keyId: number; maskedValue?: string }>()
+const props = defineProps<{ keyId: number; maskedValue?: string; keyName?: string }>()
+const emit = defineEmits<{
+  copyEnvVar: []
+}>()
 
 const { getKeyValue } = useKeys()
 const { isRevealed, reveal, hide } = useReveal(5000)
@@ -106,6 +109,14 @@ watch(
     >
       <Check v-if="copied" class="size-3.5 text-green-500" />
       <Copy v-else class="size-3.5" />
+    </Button>
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      :title="'Copy as Env Var'"
+      @click="emit('copyEnvVar')"
+    >
+      <FileCode class="size-3.5" />
     </Button>
   </div>
 </template>

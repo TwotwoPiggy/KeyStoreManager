@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { ref, computed, provide } from 'vue'
-import { Plus } from 'lucide-vue-next'
+import { ref, computed, provide, onMounted } from 'vue'
+import { Plus, FileCode } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useKeys } from '@/composables/useKeys'
 import { useTags } from '@/composables/useTags'
+import { useEnvVar, type ShellFormat } from '@/composables/useEnvVar'
 import ViewToggle from '@/components/keys/ViewToggle.vue'
 import KeyListTable from '@/components/keys/KeyListTable.vue'
 import KeyListCards from '@/components/keys/KeyListCards.vue'
@@ -17,6 +19,13 @@ import type { Key } from '@/types/key'
 
 const { keys, loading, error, deleteKey, fetchKeys, getKeyValue, updateSortOrder } = useKeys()
 const { tags } = useTags()
+const { detectShell, formatKeyForExport, formatAllKeysForExport, copyEnvVar } = useEnvVar()
+
+const exportFormat = ref<ShellFormat>('bash')
+
+onMounted(() => {
+  exportFormat.value = detectShell()
+})
 
 // Shared reveal/copy state — used by children via provide/inject
 const contextRevealId = ref<number | null>(null)
@@ -82,6 +91,24 @@ async function handleCopy(keyItem: Key): Promise<void> {
   contextCopyText.value = value
 }
 
+async function handleCopyEnvVar(keyItem: Key): Promise<void> {
+  const value = await getKeyValue(keyItem.id)
+  const text = formatKeyForExport(keyItem, value, exportFormat.value)
+  await copyEnvVar(text)
+}
+
+async function handleExportAll(): Promise<void> {
+  const entries = await Promise.all(
+    keys.value.map(async (k) => ({
+      key: k,
+      value: await getKeyValue(k.id),
+    })),
+  )
+  const valueMap = new Map(entries.map((e) => [e.key.id, e.value]))
+  const text = formatAllKeysForExport(keys.value, valueMap, exportFormat.value)
+  await copyEnvVar(text)
+}
+
 async function handleReorder(orderedIds: number[]): Promise<void> {
   await updateSortOrder(orderedIds)
 }
@@ -93,6 +120,20 @@ async function handleReorder(orderedIds: number[]): Promise<void> {
     <div class="flex items-center justify-between border-b px-6 py-4">
       <h1 class="text-2xl font-bold">API Keys</h1>
       <div class="flex items-center gap-3">
+        <Select v-model="exportFormat">
+          <SelectTrigger class="w-[140px]">
+            <SelectValue placeholder="Shell format" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="bash">Bash / Zsh</SelectItem>
+            <SelectItem value="powershell">PowerShell</SelectItem>
+            <SelectItem value="envfile">.env file</SelectItem>
+          </SelectContent>
+        </Select>
+        <Button variant="outline" @click="handleExportAll">
+          <FileCode class="size-4" />
+          Export All
+        </Button>
         <ViewToggle @update:mode="onViewModeChange" />
         <Button @click="openAddModal">
           <Plus class="size-4" />
@@ -171,6 +212,7 @@ async function handleReorder(orderedIds: number[]): Promise<void> {
           @delete="openDeleteDialog"
           @reveal="handleReveal"
           @copy="handleCopy"
+          @copy-env-var="handleCopyEnvVar"
           @reorder="handleReorder"
         />
         <KeyListCards
@@ -180,6 +222,7 @@ async function handleReorder(orderedIds: number[]): Promise<void> {
           @delete="openDeleteDialog"
           @reveal="handleReveal"
           @copy="handleCopy"
+          @copy-env-var="handleCopyEnvVar"
         />
         <KeyListRows
           v-else-if="viewMode === 'list'"
@@ -188,6 +231,7 @@ async function handleReorder(orderedIds: number[]): Promise<void> {
           @delete="openDeleteDialog"
           @reveal="handleReveal"
           @copy="handleCopy"
+          @copy-env-var="handleCopyEnvVar"
         />
       </template>
     </div>

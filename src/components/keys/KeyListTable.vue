@@ -23,6 +23,7 @@ const emit = defineEmits<{
   delete: [key: Key]
   reveal: [key: Key]
   copy: [key: Key]
+  copyEnvVar: [key: Key]
   reorder: [orderedIds: number[]]
 }>()
 
@@ -94,6 +95,7 @@ function formatDate(dateStr: string): string {
           @delete="emit('delete', keyItem)"
           @reveal="emit('reveal', keyItem)"
           @copy="emit('copy', keyItem)"
+          @copy-env-var="emit('copyEnvVar', keyItem)"
         >
           <TableRow
             :draggable="true"
@@ -114,6 +116,7 @@ function formatDate(dateStr: string): string {
               <MaskedValue
                 :key-id="keyItem.id"
                 :masked-value="keyItem.keychain_id"
+                @copy-env-var="emit('copyEnvVar', keyItem)"
               />
             </TableCell>
             <TableCell>
