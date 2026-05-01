@@ -8,7 +8,7 @@
 
 - [ ] **Phase 1: Infrastructure & Security** - Setup Tauri app, Vue frontend, and OS Keychain integration.
 - [x] **Phase 2: Core Key Management** - CRUD operations, UI dashboard, and tags/groups. (completed 2026-04-30)
-- [ ] **Phase 3: Workflow & Integrations** - Clipboard copy, env injection, and balance checking.
+- [x] **Phase 3: Workflow & Integrations** - Clipboard copy, env injection, and balance checking.
 
 ## Phase Details
 
@@ -59,7 +59,7 @@ Plans:
 
 Plans:
 - [x] 03-01-PLAN.md — Env Var Export: useEnvVar composable, vendor dropdown+env_var_name in modal, context menu + inline + Export All buttons, Toast system, shared reqwest dep + migration v3
-- [ ] 03-02-PLAN.md — Balance Checking: Rust balance.rs (trait + providers + Tauri command), useProviderDetection composable, BalanceCard widget, cache-first display with 5min TTL
+- [x] 03-02-PLAN.md — Balance Checking: Rust balance.rs (trait + providers + Tauri command), useProviderDetection composable, BalanceCard widget, cache-first display with 5min TTL
 
 ## Progress
 
@@ -70,4 +70,4 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Security | 3/3 | Complete | 2026-04-28 |
 | 2. Core Key Management | 3/3 | Complete   | 2026-04-30 |
-| 3. Workflow & Integrations | 1/2 | In Progress|  |
+| 3. Workflow & Integrations | 2/2 | Complete   | 2026-05-01 |

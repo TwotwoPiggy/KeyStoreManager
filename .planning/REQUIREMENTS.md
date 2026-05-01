@@ -23,7 +23,7 @@
 ### Workflow Integration
 - [ ] **FLOW-01**: User can copy the API key to the clipboard with one click.
 - [ ] **FLOW-02**: User can easily inject the key as an environment variable (e.g., copy export command).
-- [ ] **FLOW-03**: App can query and display balance/usage for major providers (OpenAI, Claude).
+- [x] **FLOW-03**: App can query and display balance/usage for major providers (OpenAI, Claude).
 
 ## v2 Requirements
 
@@ -50,9 +50,9 @@
 | MGMT-03 | Phase 2 | Complete |
 | MGMT-04 | Phase 2 | Complete |
 | MGMT-05 | Phase 2 | Complete |
-| FLOW-01 | Phase 3 | Pending |
-| FLOW-02 | Phase 3 | Pending |
-| FLOW-03 | Phase 3 | Pending |
+| FLOW-01 | Phase 2 | Complete |
+| FLOW-02 | Phase 3 | Complete |
+| FLOW-03 | Phase 3 | Complete |
 
 **Coverage:**
 - v1 requirements: 12 total

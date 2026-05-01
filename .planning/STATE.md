@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v2.3
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-05-01T15:13:58.616Z"
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-05-01T23:15:00.000Z"
 progress:
   total_phases: 3
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 8
-  completed_plans: 7
-  percent: 88
+  completed_plans: 8
+  percent: 100
 ---
 
 ## Project Reference
@@ -19,16 +19,16 @@ progress:
 
 ## Current Position
 
-- **Phase**: 3 of 3 -- Workflow & Integrations (In Progress)
-- **Status**: Plan 03-01 (Env Var Export) complete. Plan 03-02 (Balance Checking) remaining.
+- **Phase**: 3 of 3 -- Workflow & Integrations (Complete)
+- **Status**: All plans complete. Milestone v2.3 delivered.
 
 ## Progress
 
 ```
 Phase 1: [##########] 100% Complete
 Phase 2: [##########] 100% Complete
-Phase 3: [#####-----] 50% (1/2 plans)
-Overall: [########--] ~88%
+Phase 3: [##########] 100% Complete
+Overall: [##########] 100%
 ```
 
 ## Recent Decisions
@@ -40,6 +40,10 @@ Overall: [########--] ~88%
 - **Env var COALESCE in UPDATE**: env_var_name uses COALESCE to preserve existing value when not provided; vendor/vendor_url use direct assignment to allow null clearing
 - **Shell format auto-detection**: navigator.platform on mount; user can override via dropdown
 - **Event propagation for env var**: MaskedValue emits signal → list component provides Key context → KeysView handles formatting
+- **Trait-based provider architecture**: Each provider (OpenAI, Anthropic) implements BalanceProvider trait — extensible for future providers
+- **Cache-first balance display**: Show cached data immediately, refresh in background, display staleness indicator
+- **Provider detection chain**: Vendor field → key prefix fallback → unknown
+- **Frontend-side cache management**: Balance cache via existing @tauri-apps/plugin-sql Database singleton, not from Rust side
 
 ## Phase 2 Design Decisions (from discuss-phase)
 
@@ -56,6 +60,6 @@ See `.planning/phases/02-core-key-management/CONTEXT.md` for full details.
 
 ## Session Continuity
 
-Last session: 2026-05-01T15:13:58.608Z
-Stopped at: Completed 03-01-PLAN.md
-Next action: Discuss Phase 3 before planning
+Last session: 2026-05-01T23:15:00.000Z
+Stopped at: Completed 03-02-PLAN.md (Phase 3 complete)
+Next action: Milestone v2.3 complete — archive Phase 3 and plan next milestone
