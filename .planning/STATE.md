@@ -1,15 +1,15 @@
 ---
 gsd_state_version: 1.0
-milestone: v2.3
+milestone: v2.4
 milestone_name: milestone
 status: in_progress
-stopped_at: Completed 03-02-PLAN.md
-last_updated: "2026-05-01T23:15:00.000Z"
+stopped_at: Completed Phase 4 (Vendor Config Management)
+last_updated: "2026-05-02T00:00:00.000Z"
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 8
-  completed_plans: 8
+  total_phases: 4
+  completed_phases: 4
+  total_plans: 11
+  completed_plans: 11
   percent: 100
 ---
 
@@ -19,8 +19,8 @@ progress:
 
 ## Current Position
 
-- **Phase**: 3 of 3 -- Workflow & Integrations (Complete)
-- **Status**: All plans complete. Milestone v2.3 delivered.
+- **Phase**: 4 of 4 -- Vendor Config Management (Complete)
+- **Status**: All phases complete. Milestone v2.4 delivered.
 
 ## Progress
 
@@ -28,8 +28,18 @@ progress:
 Phase 1: [##########] 100% Complete
 Phase 2: [##########] 100% Complete
 Phase 3: [##########] 100% Complete
+Phase 4: [##########] 100% Complete
 Overall: [##########] 100%
 ```
+
+## Phase 4 Decisions
+
+- **Vendor list configurable** via `vendors.json` in Tauri app data directory — seeded with defaults on first launch (11 vendors including Chinese LLM providers)
+- **Settings page** at `/settings` with vendor CRUD (table + add/edit modal) — Cog icon in sidebar nav
+- **AddEditKeyModal** reads vendor presets from config — env var name auto-fills from config's `envVarName`
+- **Multiple Chinese LLM vendors added**: DeepSeek, ZhipuAI, Moonshot, MiniMax, Qwen — plus Groq prefix `gsk_`
+- **Config format**: JSON with fields name/keyPrefix/envVarName/hasBalance — camelCase JS convention
+- **Missing key prefixes** for Chinese vendors — none have distinctive prefixes yet (unlike `sk-` for OpenAI)
 
 ## Recent Decisions
 
@@ -63,3 +73,9 @@ See `.planning/phases/02-core-key-management/CONTEXT.md` for full details.
 Last session: 2026-05-01T23:15:00.000Z
 Stopped at: Completed 03-02-PLAN.md (Phase 3 complete)
 Next action: Milestone v2.3 complete — archive Phase 3 and plan next milestone
+
+## Quick Tasks Completed
+
+| Date | Slug | Description |
+|------|------|-------------|
+| 2026-06-02 | 20260602-add-mimo-vendor | Add Mimo Vendor |
