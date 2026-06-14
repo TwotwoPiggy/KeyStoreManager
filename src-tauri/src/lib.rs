@@ -1,5 +1,6 @@
 mod balance;
 mod keychain;
+mod vendors;
 
 use tauri_plugin_sql::{Migration, MigrationKind};
 
@@ -82,7 +83,9 @@ pub fn run() {
             keychain::save_key_to_keychain,
             keychain::get_key_from_keychain,
             keychain::delete_key_from_keychain,
-            balance::check_balance
+            balance::check_balance,
+            vendors::get_vendors_config,
+            vendors::save_vendors_config
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

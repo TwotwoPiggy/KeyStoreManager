@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, provide, onMounted } from 'vue'
 import { Plus, FileCode, RefreshCw } from 'lucide-vue-next'
-import { invoke } from '@tauri-apps/api/core'
+import { safeInvoke } from '@/lib/tauri'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -94,7 +94,7 @@ async function checkBalance(provider: string): Promise<void> {
 
   try {
     const keyValue = await getKeyValue(keyItem.id)
-    const result = await invoke<BalanceInfo>('check_balance', {
+    const result = await safeInvoke<BalanceInfo>('check_balance', {
       vendor: detected.provider,
       apiKey: keyValue,
     })
@@ -168,6 +168,7 @@ function closeAddModal(): void {
 function onKeySaved(): void {
   showAddModal.value = false
   editingKey.value = null
+  fetchKeys()
 }
 
 function openDeleteDialog(keyItem: Key): void {

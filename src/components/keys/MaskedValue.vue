@@ -82,7 +82,7 @@ watch(
 )
 </script>
 <template>
-  <div class="flex items-center gap-1.5" @blur="onBlur">
+  <div class="flex items-center gap-1.5" @blur="onBlur" @click.stop>
     <code
       class="select-all text-sm font-mono"
       :class="revealed ? 'text-foreground' : 'text-muted-foreground'"

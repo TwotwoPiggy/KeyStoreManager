@@ -22,9 +22,7 @@
     }
   },
   "plugins": {
-    "sql": {
-      "preload": ["sqlite:apikeymanager.db"]
-    }
+    "sql": {}
   },
   "bundle": {
     "active": true,

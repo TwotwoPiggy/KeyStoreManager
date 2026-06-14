@@ -1,6 +1,6 @@
 import { ref, type Ref } from 'vue'
 import Database from '@tauri-apps/plugin-sql'
-import { invoke } from '@tauri-apps/api/core'
+import { safeInvoke } from '@/lib/tauri'
 import type { Key, CreateKeyPayload, UpdateKeyPayload } from '@/types/key'
 import type { Tag } from '@/types/tag'
 
@@ -93,7 +93,7 @@ export function useKeys() {
 
   async function createKey(payload: CreateKeyPayload): Promise<Key> {
     const keychainId = `key-${crypto.randomUUID()}`
-    await invoke('save_key_to_keychain', { id: keychainId, secret: payload.value })
+    await safeInvoke('save_key_to_keychain', { id: keychainId, secret: payload.value })
 
     const database = await getDb()
     const result = await database.execute(
@@ -166,7 +166,7 @@ export function useKeys() {
     if (payload.value) {
       const key = keys.value.find((k) => k.id === payload.id)
       if (key) {
-        await invoke('save_key_to_keychain', {
+        await safeInvoke('save_key_to_keychain', {
           id: key.keychain_id,
           secret: payload.value,
         })
@@ -194,7 +194,7 @@ export function useKeys() {
 
     const database = await getDb()
     await database.execute('DELETE FROM keys WHERE id = $1', [id])
-    await invoke('delete_key_from_keychain', { id: key.keychain_id })
+    await safeInvoke('delete_key_from_keychain', { id: key.keychain_id })
 
     keys.value = keys.value.filter((k) => k.id !== id)
   }
@@ -202,7 +202,7 @@ export function useKeys() {
   async function getKeyValue(id: number): Promise<string> {
     const key = keys.value.find((k) => k.id === id)
     if (!key) throw new Error('Key not found')
-    return (await invoke('get_key_from_keychain', {
+    return (await safeInvoke('get_key_from_keychain', {
       id: key.keychain_id,
     })) as string
   }

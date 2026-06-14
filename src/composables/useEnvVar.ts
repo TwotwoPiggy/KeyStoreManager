@@ -1,10 +1,17 @@
 import { useClipboard } from './useClipboard'
 import type { Key } from '@/types/key'
+import type { VendorConfig } from '@/types/vendor'
 
 export type ShellFormat = 'bash' | 'powershell' | 'envfile'
 
-export function useEnvVar() {
+export function useEnvVar(vendors?: VendorConfig[]) {
   const { copy } = useClipboard()
+
+  // Build env var name lookup from vendor config
+  const vendorEnvMap = new Map<string, string>()
+  for (const v of vendors ?? []) {
+    vendorEnvMap.set(v.name.toLowerCase(), v.envVarName)
+  }
 
   // Platform-based auto-detection
   function detectShell(): ShellFormat {
@@ -15,11 +22,19 @@ export function useEnvVar() {
   // Infer env var name from vendor (primary), env_var_name override, or key name (fallback)
   function inferVarName(key: Key): string {
     if (key.env_var_name) return key.env_var_name
-    if (key.vendor) return key.vendor.toUpperCase().replace(/\s+/g, '_') + '_API_KEY'
+    if (key.vendor) {
+      // Look up from vendor config first
+      const configured = vendorEnvMap.get(key.vendor.toLowerCase())
+      if (configured) return configured
+      return key.vendor.toUpperCase().replace(/\s+/g, '_') + '_API_KEY'
+    }
     return key.name.toUpperCase().replace(/\s+/g, '_').replace(/[^A-Z0-9_]/g, '')
   }
 
   function inferVarNameFromVendor(vendor: string): string {
+    // Look up from vendor config first
+    const configured = vendorEnvMap.get(vendor.toLowerCase())
+    if (configured) return configured
     return vendor.toUpperCase().replace(/\s+/g, '_') + '_API_KEY'
   }
 

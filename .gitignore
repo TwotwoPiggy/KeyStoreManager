@@ -22,3 +22,28 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# --- Secrets / credentials / personal data ---
+# Environment files (real values, never commit)
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Tauri updater signing keys & keychain dumps
+*.key
+*.key.pub
+*.pem
+*.p12
+*.pfx
+*.keystore
+
+# Local databases / keychain exports / logs that may contain secrets
+*.db
+*.sqlite
+*.sqlite3
+*.keychain
+
+# Local-only planning scratch (keep tracked planning docs, ignore personal notes)
+.planning/LOCAL.md
+

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
-import { Eye, EyeOff, Loader2 } from 'lucide-vue-next'
+import { Eye, EyeOff, Loader2, AlertTriangle } from 'lucide-vue-next'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useKeys } from '@/composables/useKeys'
 import { useEnvVar } from '@/composables/useEnvVar'
+import { useVendors } from '@/composables/useVendors'
 import TagPicker from '@/components/tags/TagPicker.vue'
 import type { Key } from '@/types/key'
 
@@ -24,8 +25,9 @@ const emit = defineEmits<{
 
 const { createKey, updateKey } = useKeys()
 const { inferVarNameFromVendor } = useEnvVar()
+const { getVendorNames, findEnvVarName } = useVendors()
 
-const VENDOR_PRESETS = ['OpenAI', 'Anthropic', 'Google', 'Groq', 'Mistral', 'Cohere'] as const
+const VENDOR_PRESETS = computed(() => getVendorNames())
 const VENDOR_OTHER = 'Other...'
 
 const selectedVendor = ref<string>('')
@@ -61,9 +63,9 @@ function onVendorChange(value: unknown): void {
     form.value.vendor = vendor
     selectedVendor.value = vendor
     otherVendor.value = ''
-    // Auto-fill env_var_name if not already set
+    // Auto-fill env_var_name from vendor config, fallback to inferred name
     if (vendor) {
-      form.value.env_var_name = inferVarNameFromVendor(vendor)
+      form.value.env_var_name = findEnvVarName(vendor) ?? inferVarNameFromVendor(vendor)
     }
   }
 }
@@ -85,6 +87,7 @@ const description = computed(() =>
 const saving = ref(false)
 const error = ref('')
 const showValue = ref(false)
+const showConfirmDialog = ref(false)
 
 function resetForm(): void {
   if (props.editingKey) {
@@ -100,7 +103,7 @@ function resetForm(): void {
     }
     // Restore vendor dropdown state
     const vendor = props.editingKey.vendor || ''
-    const isPreset = VENDOR_PRESETS.includes(vendor as typeof VENDOR_PRESETS[number])
+    const isPreset = VENDOR_PRESETS.value.includes(vendor)
     if (isPreset) {
       selectedVendor.value = vendor
       otherVendor.value = ''
@@ -182,8 +185,44 @@ async function handleSubmit(): Promise<void> {
   }
 }
 
+function hasChanges(): boolean {
+  if (!props.editingKey) {
+    return form.value.name !== '' || 
+           form.value.value !== '' || 
+           form.value.description !== '' || 
+           form.value.vendor !== '' || 
+           form.value.vendor_url !== '' || 
+           form.value.env_var_name !== '' || 
+           form.value.expires_at !== '' || 
+           form.value.tag_ids.length > 0
+  }
+  return form.value.name !== props.editingKey.name ||
+         form.value.value !== '' ||
+         form.value.description !== (props.editingKey.description || '') ||
+         form.value.vendor !== (props.editingKey.vendor || '') ||
+         form.value.vendor_url !== (props.editingKey.vendor_url || '') ||
+         form.value.env_var_name !== (props.editingKey.env_var_name || '') ||
+         form.value.expires_at !== (props.editingKey.expires_at || '') ||
+         JSON.stringify(form.value.tag_ids) !== JSON.stringify(props.editingKey.tags?.map(t => t.id) || [])
+}
+
 function onOpenChange(open: boolean): void {
-  if (!open) emit('close')
+  if (!open) {
+    if (hasChanges()) {
+      showConfirmDialog.value = true
+    } else {
+      emit('close')
+    }
+  }
+}
+
+function confirmClose(): void {
+  showConfirmDialog.value = false
+  emit('close')
+}
+
+function cancelClose(): void {
+  showConfirmDialog.value = false
 }
 </script>
 
@@ -196,7 +235,6 @@ function onOpenChange(open: boolean): void {
       </DialogHeader>
 
       <form class="space-y-4" @submit.prevent="handleSubmit">
-        <!-- Error banner -->
         <div
           v-if="error"
           class="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
@@ -204,7 +242,6 @@ function onOpenChange(open: boolean): void {
           {{ error }}
         </div>
 
-        <!-- Name -->
         <div class="space-y-2">
           <Label for="key-name"
             >Key Name <span class="text-destructive">*</span></Label
@@ -217,7 +254,6 @@ function onOpenChange(open: boolean): void {
           />
         </div>
 
-        <!-- Value -->
         <div class="space-y-2">
           <Label for="key-value">
             Key Value
@@ -247,13 +283,11 @@ function onOpenChange(open: boolean): void {
           </div>
         </div>
 
-        <!-- Tags -->
         <div class="space-y-2">
           <Label>Tags</Label>
           <TagPicker v-model="form.tag_ids" />
         </div>
 
-        <!-- Description -->
         <div class="space-y-2">
           <Label for="key-description">Description / Notes</Label>
           <Textarea
@@ -265,7 +299,6 @@ function onOpenChange(open: boolean): void {
           />
         </div>
 
-        <!-- Vendor -->
         <div class="space-y-2">
           <Label for="key-vendor">Vendor</Label>
           <Select :model-value="selectedVendor" @update:model-value="onVendorChange" :disabled="saving">
@@ -288,7 +321,6 @@ function onOpenChange(open: boolean): void {
           />
         </div>
 
-        <!-- Env Var Name -->
         <div class="space-y-2">
           <Label for="key-env-var-name">Env Var Name (optional)</Label>
           <Input
@@ -302,7 +334,6 @@ function onOpenChange(open: boolean): void {
           </p>
         </div>
 
-        <!-- Vendor URL -->
         <div class="space-y-2">
           <Label for="key-vendor-url">Vendor URL</Label>
           <Input
@@ -314,7 +345,6 @@ function onOpenChange(open: boolean): void {
           />
         </div>
 
-        <!-- Expires At -->
         <div class="space-y-2">
           <Label for="key-expires">Expires At</Label>
           <Input
@@ -330,7 +360,7 @@ function onOpenChange(open: boolean): void {
             type="button"
             variant="outline"
             :disabled="saving"
-            @click="emit('close')"
+            @click="onOpenChange(false)"
           >
             Cancel
           </Button>
@@ -340,6 +370,28 @@ function onOpenChange(open: boolean): void {
           </Button>
         </DialogFooter>
       </form>
+    </DialogContent>
+  </Dialog>
+
+  <Dialog :open="showConfirmDialog">
+    <DialogContent class="sm:max-w-md">
+      <DialogHeader>
+        <DialogTitle class="flex items-center gap-2">
+          <AlertTriangle class="size-5 text-amber-500" />
+          Confirm Discard Changes
+        </DialogTitle>
+        <DialogDescription>
+          You have unsaved changes. Are you sure you want to discard them?
+        </DialogDescription>
+      </DialogHeader>
+      <DialogFooter class="gap-2">
+        <Button variant="outline" @click="cancelClose">
+          Continue Editing
+        </Button>
+        <Button variant="destructive" @click="confirmClose">
+          Discard Changes
+        </Button>
+      </DialogFooter>
     </DialogContent>
   </Dialog>
 </template>

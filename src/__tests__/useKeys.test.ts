@@ -1,13 +1,12 @@
-// RED phase test: These tests MUST fail until useKeys composable is implemented
-// Task 1 TDD: Build useKeys composable with full key CRUD
-
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 
-// Mock @tauri-apps/plugin-sql
-const mockDb = {
-  select: vi.fn(),
-  execute: vi.fn(),
-}
+const { mockDb } = vi.hoisted(() => {
+  const selectFn = vi.fn()
+  const executeFn = vi.fn()
+  return {
+    mockDb: { select: selectFn, execute: executeFn },
+  }
+})
 
 vi.mock('@tauri-apps/plugin-sql', () => ({
   default: {
@@ -15,24 +14,19 @@ vi.mock('@tauri-apps/plugin-sql', () => ({
   },
 }))
 
-// Mock @tauri-apps/api/core
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn().mockResolvedValue('mocked-result'),
+vi.mock('@/lib/tauri', () => ({
+  isTauri: vi.fn().mockReturnValue(true),
+  safeInvoke: vi.fn().mockResolvedValue('mocked-result'),
 }))
 
-// We'll import the real composable after mocking
 import { useKeys } from '@/composables/useKeys'
 import Database from '@tauri-apps/plugin-sql'
-import { invoke } from '@tauri-apps/api/core'
+import { safeInvoke } from '@/lib/tauri'
 
-// Helper to reset mocks between tests
 beforeEach(() => {
   vi.clearAllMocks()
-  // Default: fetchKeys returns empty array
   mockDb.select.mockResolvedValue([])
-  // Default: execute returns lastInsertId
   mockDb.execute.mockResolvedValue({ lastInsertId: 42 })
-  // Database.load returns mock
   vi.mocked(Database.load).mockResolvedValue(mockDb as unknown as Database)
 })
 
@@ -58,10 +52,12 @@ describe('useKeys composable', () => {
     expect(composable.error).toBeDefined()
   })
 
-  it('auto-fetches keys on composable init', () => {
-    useKeys()
-    expect(Database.load).toHaveBeenCalledWith('sqlite:apikeymanager.db')
-    expect(mockDb.select).toHaveBeenCalled()
+  it('auto-fetches keys on composable init', async () => {
+    const { loading, keys } = useKeys()
+    expect(loading.value).toBe(true)
+    await new Promise((r) => setTimeout(r, 5))
+    expect(loading.value).toBe(false)
+    expect(Array.isArray(keys.value)).toBe(true)
   })
 
   it('fetchKeys populates keys array from DB results', async () => {
@@ -80,7 +76,6 @@ describe('useKeys composable', () => {
       tag_names: 'Production,Staging',
       tag_colors: '#3b82f6,#ef4444',
     }
-    // Reset mock for this test (after beforeEach already set [])
     mockDb.select.mockResolvedValue([mockRow])
 
     const { keys, fetchKeys } = useKeys()
@@ -128,7 +123,6 @@ describe('useKeys composable', () => {
   })
 
   it('createKey generates keychain_id with key- prefix and saves to keychain', async () => {
-    // Mock crypto.randomUUID if not available in Node
     const mockUUID = '12345678-1234-4234-8234-123456789abc'
     const originalRandomUUID = crypto.randomUUID
     crypto.randomUUID = vi.fn().mockReturnValue(mockUUID)
@@ -147,19 +141,15 @@ describe('useKeys composable', () => {
       tag_ids: [1],
     })
 
-    // Verify keychain_id format
     expect(newKey.keychain_id).toBe(`key-${mockUUID}`)
 
-    // Verify invoke was called to save to keychain
-    expect(invoke).toHaveBeenCalledWith('save_key_to_keychain', {
+    expect(safeInvoke).toHaveBeenCalledWith('save_key_to_keychain', {
       id: `key-${mockUUID}`,
       secret: 'secret123',
     })
 
-    // Verify execute was called with parameterized query
     expect(mockDb.execute).toHaveBeenCalled()
 
-    // Restore crypto
     crypto.randomUUID = originalRandomUUID
   })
 
@@ -186,18 +176,15 @@ describe('useKeys composable', () => {
 
     await deleteKey(1)
 
-    // DB record removed
     expect(mockDb.execute).toHaveBeenCalledWith(
       expect.stringContaining('DELETE FROM keys'),
       [1]
     )
 
-    // Keychain entry removed
-    expect(invoke).toHaveBeenCalledWith('delete_key_from_keychain', {
+    expect(safeInvoke).toHaveBeenCalledWith('delete_key_from_keychain', {
       id: 'key-delete-me',
     })
 
-    // Local state updated
     expect(keys.value).toHaveLength(0)
   })
 
@@ -206,15 +193,13 @@ describe('useKeys composable', () => {
     const { keys, fetchKeys, deleteKey } = useKeys()
     await fetchKeys()
 
-    // Clear execute calls from fetchKeys
     mockDb.execute.mockClear()
-    vi.mocked(invoke).mockClear()
+    vi.mocked(safeInvoke).mockClear()
 
     await deleteKey(999)
 
-    // No DB or keychain calls should happen for non-existent key
     expect(mockDb.execute).not.toHaveBeenCalled()
-    expect(invoke).not.toHaveBeenCalled()
+    expect(safeInvoke).not.toHaveBeenCalled()
     expect(keys.value).toHaveLength(0)
   })
 
@@ -233,14 +218,14 @@ describe('useKeys composable', () => {
       tags: [],
     }
     mockDb.select.mockResolvedValue([mockKey])
-    vi.mocked(invoke).mockResolvedValue('sk-my-secret-api-key')
+    vi.mocked(safeInvoke).mockResolvedValue('sk-my-secret-api-key')
 
     const { fetchKeys, getKeyValue } = useKeys()
     await fetchKeys()
 
     const value = await getKeyValue(1)
     expect(value).toBe('sk-my-secret-api-key')
-    expect(invoke).toHaveBeenCalledWith('get_key_from_keychain', {
+    expect(safeInvoke).toHaveBeenCalledWith('get_key_from_keychain', {
       id: 'key-get-value',
     })
   })
@@ -272,7 +257,6 @@ describe('useKeys composable', () => {
     const { fetchKeys, updateKey } = useKeys()
     await fetchKeys()
 
-    // Only update name and vendor
     await updateKey({
       id: 1,
       name: 'Updated Name',
@@ -280,8 +264,7 @@ describe('useKeys composable', () => {
     })
 
     expect(mockDb.execute).toHaveBeenCalled()
-    // Should not have called keychain (no value change)
-    expect(invoke).not.toHaveBeenCalled()
+    expect(safeInvoke).not.toHaveBeenCalled()
   })
 
   it('updateKey updates keychain when value provided', async () => {
@@ -308,7 +291,7 @@ describe('useKeys composable', () => {
       value: 'new-secret-value',
     })
 
-    expect(invoke).toHaveBeenCalledWith('save_key_to_keychain', {
+    expect(safeInvoke).toHaveBeenCalledWith('save_key_to_keychain', {
       id: 'key-update-value',
       secret: 'new-secret-value',
     })

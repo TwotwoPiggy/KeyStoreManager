@@ -17,6 +17,11 @@ const router = createRouter({
       name: 'tags',
       component: () => import('@/views/TagsView.vue'),
     },
+    {
+      path: '/settings',
+      name: 'settings',
+      component: () => import('@/views/SettingsView.vue'),
+    },
   ],
 })
 

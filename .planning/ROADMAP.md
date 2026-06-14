@@ -9,6 +9,7 @@
 - [ ] **Phase 1: Infrastructure & Security** - Setup Tauri app, Vue frontend, and OS Keychain integration.
 - [x] **Phase 2: Core Key Management** - CRUD operations, UI dashboard, and tags/groups. (completed 2026-04-30)
 - [x] **Phase 3: Workflow & Integrations** - Clipboard copy, env injection, and balance checking.
+- [x] **Phase 4: Vendor Config Management** - Configurable vendor list via JSON config file + Settings UI.
 
 ## Phase Details
 
@@ -61,13 +62,30 @@ Plans:
 - [x] 03-01-PLAN.md — Env Var Export: useEnvVar composable, vendor dropdown+env_var_name in modal, context menu + inline + Export All buttons, Toast system, shared reqwest dep + migration v3
 - [x] 03-02-PLAN.md — Balance Checking: Rust balance.rs (trait + providers + Tauri command), useProviderDetection composable, BalanceCard widget, cache-first display with 5min TTL
 
+### Phase 4: Vendor Config Management
+**Goal**: Vendor list is managed via a JSON config file and Settings UI, not hardcoded.
+**Depends on**: Phase 3
+**Requirements**: CFG-01
+**Success Criteria**:
+  1. Vendor list reads from `vendors.json` in app data directory on launch.
+  2. Default vendors (including Chinese LLM providers) seeded on first launch.
+  3. User can add/edit/delete vendors via Settings page UI.
+  4. Add/Edit key modal reads vendor presets from config.
+  5. Env var name auto-fill uses config's `envVarName` field.
+
+**Plans**:
+- [x] 04-01 — Config backend: Rust vendors.rs (read/write/seed vendors.json via Tauri commands)
+- [x] 04-02 — Settings UI: SettingsView.vue with vendor CRUD table + modal
+- [x] 04-03 — Integration: Update AddEditKeyModal, useProviderDetection, useEnvVar to consume config
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3
+Phases execute in numeric order: 1 → 2 → 3 → 4
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Security | 3/3 | Complete | 2026-04-28 |
-| 2. Core Key Management | 3/3 | Complete   | 2026-04-30 |
-| 3. Workflow & Integrations | 2/2 | Complete   | 2026-05-01 |
+| 2. Core Key Management | 3/3 | Complete | 2026-04-30 |
+| 3. Workflow & Integrations | 2/2 | Complete | 2026-05-01 |
+| 4. Vendor Config Management | 3/3 | Complete | 2026-05-02 |

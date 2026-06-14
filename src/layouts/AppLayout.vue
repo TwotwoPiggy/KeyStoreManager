@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
-import { Key, Tags } from 'lucide-vue-next'
+import { Key, Tags, Cog } from 'lucide-vue-next'
 
 const route = useRoute()
 
 const navItems: Array<{ to: string; label: string; icon: typeof Key }> = [
   { to: '/keys', label: 'Keys', icon: Key },
   { to: '/tags', label: 'Tags', icon: Tags },
+  { to: '/settings', label: 'Settings', icon: Cog },
 ]
 </script>
 

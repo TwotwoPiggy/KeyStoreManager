@@ -1,4 +1,5 @@
 import type { Key } from '@/types/key'
+import type { VendorConfig } from '@/types/vendor'
 
 export type KnownProvider = 'openai' | 'anthropic'
 
@@ -6,10 +7,16 @@ export type DetectedProvider =
   | { provider: KnownProvider; confidence: 'exact' | 'prefix' }
   | { provider: 'unknown'; confidence: null }
 
-export function useProviderDetection() {
+export function useProviderDetection(vendors?: VendorConfig[]) {
+  // Build prefix map from vendor config, with manual overrides for prefix conflicts
   const PREFIX_MAP: Array<{ prefix: string; provider: KnownProvider }> = [
+    // sk-ant- must come before sk- to avoid false positive
     { prefix: 'sk-ant-', provider: 'anthropic' },
     { prefix: 'sk-', provider: 'openai' },
+    // Add from vendor config
+    ...(vendors ?? [])
+      .filter((v) => v.keyPrefix && !['sk-', 'sk-ant-'].includes(v.keyPrefix))
+      .map((v) => ({ prefix: v.keyPrefix, provider: v.name.toLowerCase() as KnownProvider })),
   ]
 
   function detectFromVendor(vendor: string | null): DetectedProvider | null {
